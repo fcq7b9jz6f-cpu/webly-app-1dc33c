@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>ام كلثوم</title>
+<meta name="description" content="ام كلثوم — موقع منشور بواسطة Webly" />
+<script src="https://cdn.tailwindcss.com?plugins=forms,typography,aspect-ratio"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: { fontFamily: { sans: ['Cairo', 'Inter', 'system-ui', 'sans-serif'] } } }
+  };
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body, #root { margin: 0; min-height: 100%; }
+  body { font-family: 'Cairo', 'Inter', system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #0f172a; color: #f8fafc; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react/jsx-dev-runtime": "https://esm.sh/react@18.3.1/jsx-dev-runtime",
+    "react-dom": "https://esm.sh/react-dom@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "react-router-dom": "https://esm.sh/react-router-dom@6.26.2?deps=react@18.3.1,react-dom@18.3.1",
+    "lucide-react": "https://esm.sh/lucide-react@0.468.0?deps=react@18.3.1",
+    "framer-motion": "https://esm.sh/framer-motion@11.11.17?deps=react@18.3.1,react-dom@18.3.1",
+    "clsx": "https://esm.sh/clsx@2.1.1",
+    "zustand": "https://esm.sh/zustand@5.0.1?deps=react@18.3.1",
+    "zustand/": "https://esm.sh/zustand@5.0.1/",
+    "recharts": "https://esm.sh/recharts@2.13.3?deps=react@18.3.1,react-dom@18.3.1",
+    "date-fns": "https://esm.sh/date-fns@4.1.0",
+    "nanoid": "https://esm.sh/nanoid@5.0.9"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+</head>
+<body>
+<div id="root"></div>
+
+<script>
+  // ───── Report runtime errors to parent (Webly editor) ─────
+  (function(){
+    function send(payload){ try { parent.postMessage({ __webly_runtime__: true, ...payload }, '*'); } catch(_){} }
+    window.addEventListener('error', function(e){
+      send({ kind: 'error', message: e.message || String(e.error || 'error'), source: e.filename, line: e.lineno, col: e.colno, stack: e.error && e.error.stack });
+    });
+    window.addEventListener('unhandledrejection', function(e){
+      var r = e.reason;
+      send({ kind: 'unhandledrejection', message: (r && (r.message || String(r))) || 'unhandled rejection', stack: r && r.stack });
+    });
+    var origErr = console.error;
+    console.error = function(){
+      try { send({ kind: 'console_error', message: Array.from(arguments).map(function(a){ return typeof a==='string'?a:(a&&a.message)||JSON.stringify(a); }).join(' ') }); } catch(_){}
+      origErr.apply(console, arguments);
+    };
+  })();
+</script>
+<script>
+  // ───── Webly runtime config ─────
+  window.__WEBLY__ = {
+    projectId: "1dc33c7b-833d-49f8-b0b8-30eab520b36c",
+    apiBase: "https://wxphtsgezburjqoqiqqo.supabase.co/functions/v1/webly-app-api/1dc33c7b-833d-49f8-b0b8-30eab520b36c",
+    proxyBase: "https://wxphtsgezburjqoqiqqo.supabase.co/functions/v1/webly-proxy/1dc33c7b-833d-49f8-b0b8-30eab520b36c",
+  };
+  window.__SUPABASE_CONFIG__ = null;
+
+  // ───── Session id for app data ownership ─────
+  if (!localStorage.getItem('webly_session')) {
+    localStorage.setItem('webly_session', 'sess_' + Math.random().toString(36).slice(2) + Date.now().toString(36));
+  }
+  const _sess = localStorage.getItem('webly_session');
+
+  // ───── Single fetch interceptor: rewrite /api/data/* and /api/proxy/* ─────
+  (function(){
+    const origFetch = window.fetch.bind(window);
+    function aliasField(obj, target, sources){
+      if (!obj || typeof obj !== 'object') return;
+      if (obj[target] != null) return;
+      for (const s of sources) { if (obj[s] != null) { obj[target] = obj[s]; return; } }
+    }
+    function normalizeRecord(r){
+      if (!r || typeof r !== 'object') return r;
+      // Cross-name aliases so AI-generated apps don't crash on missing fields
+      aliasField(r, 'name',        ['title','label','product_name','heading']);
+      aliasField(r, 'title',       ['name','label']);
+      aliasField(r, 'image',       ['image_url','img','imageUrl','photo','picture','thumbnail']);
+      aliasField(r, 'image_url',   ['image','img','imageUrl','photo','picture','thumbnail']);
+      aliasField(r, 'imageUrl',    ['image_url','image']);
+      aliasField(r, 'description', ['desc','details','body','content']);
+      aliasField(r, 'price',       ['cost','amount']);
+      aliasField(r, 'category',    ['type','tag','collection']);
+      return r;
+    }
+    async function maybeNormalize(res){
+      try {
+        const ct = res.headers.get('content-type') || '';
+        if (!ct.includes('application/json')) return res;
+        const cloned = res.clone();
+        const data = await cloned.json();
+        let next;
+        if (Array.isArray(data)) next = data.map(normalizeRecord);
+        else next = normalizeRecord(data);
+        return new Response(JSON.stringify(next), { status: res.status, statusText: res.statusText, headers: res.headers });
+      } catch(_){ return res; }
+    }
+    window.fetch = function(input, init){
+      try {
+        let url = typeof input === 'string' ? input : (input && input.url) || '';
+        let isApiData = false;
+        let newInput = input;
+        if (typeof url === 'string') {
+          if (url.startsWith('/api/data/')) {
+            const newUrl = window.__WEBLY__.apiBase + '/data' + url.replace(/^\/api\/data/, '');
+            newInput = (typeof input === 'string') ? newUrl : new Request(newUrl, input);
+            isApiData = true;
+          } else if (url.startsWith('/api/proxy/')) {
+            const newUrl = window.__WEBLY__.proxyBase + url.replace(/^\/api\/proxy/, '');
+            newInput = (typeof input === 'string') ? newUrl : new Request(newUrl, input);
+          }
+        }
+        init = init || {};
+        const headers = new Headers(init.headers || (typeof input !== 'string' ? input.headers : undefined));
+        if (!headers.has('x-webly-session')) headers.set('x-webly-session', _sess);
+        init.headers = headers;
+        const p = origFetch(newInput, init);
+        return isApiData ? p.then(maybeNormalize) : p;
+      } catch(_) {
+        return origFetch(input, init);
+      }
+    };
+  })();
+
+  // ───── Built-in Supabase-compatible client (always available) ─────
+  // Generated apps can call window.supabase.from('x').select() with ZERO setup.
+  // - If the user linked their own Supabase project (via "اتصالات"), we use it.
+  // - Otherwise we expose a stub that proxies CRUD to /api/data/<table>.
+  // This guarantees no app ever shows "لم يتم تكوين قاعدة البيانات".
+  (function(){
+    function buildQuery(table){
+      const filters = [];
+      const state = { order: null, limit: null, single: false, range: null };
+      const api = {};
+      function clone(){ return Object.assign({}, api); }
+      api.select = function(){ return clone(); };
+      api.eq      = function(col, val){ filters.push({ op:'eq', col, val }); return clone(); };
+      api.neq     = function(col, val){ filters.push({ op:'neq', col, val }); return clone(); };
+      api.gt      = function(col, val){ filters.push({ op:'gt', col, val }); return clone(); };
+      api.gte     = function(col, val){ filters.push({ op:'gte', col, val }); return clone(); };
+      api.lt      = function(col, val){ filters.push({ op:'lt', col, val }); return clone(); };
+      api.lte     = function(col, val){ filters.push({ op:'lte', col, val }); return clone(); };
+      api.like    = function(col, val){ filters.push({ op:'like', col, val }); return clone(); };
+      api.ilike   = function(col, val){ filters.push({ op:'ilike', col, val }); return clone(); };
+      api['in']   = function(col, vals){ filters.push({ op:'in', col, vals }); return clone(); };
+      api.match   = function(obj){ Object.keys(obj||{}).forEach(function(k){ filters.push({ op:'eq', col:k, val:obj[k] }); }); return clone(); };
+      api.order   = function(col, opts){ state.order = { col: col, asc: !(opts && opts.ascending === false) }; return clone(); };
+      api.limit   = function(n){ state.limit = n; return clone(); };
+      api.range   = function(from, to){ state.range = [from, to]; return clone(); };
+      api.single  = function(){ state.single = true; return clone(); };
+      api.maybeSingle = function(){ state.single = true; return clone(); };
+
+      function applyFilters(rows){
+        let out = rows.slice();
+        for (const f of filters) {
+          if (f.op === 'eq')  out = out.filter(function(r){ return r && r[f.col] == f.val; });
+          else if (f.op === 'neq') out = out.filter(function(r){ return r && r[f.col] != f.val; });
+          else if (f.op === 'gt')  out = out.filter(function(r){ return r && r[f.col] >  f.val; });
+          else if (f.op === 'gte') out = out.filter(function(r){ return r && r[f.col] >= f.val; });
+          else if (f.op === 'lt')  out = out.filter(function(r){ return r && r[f.col] <  f.val; });
+          else if (f.op === 'lte') out = out.filter(function(r){ return r && r[f.col] <= f.val; });
+          else if (f.op === 'like' || f.op === 'ilike') {
+            const pat = String(f.val).replace(/%/g,'.*').replace(/_/g,'.');
+            const re = new RegExp('^'+pat+'$', f.op === 'ilike' ? 'i' : '');
+            out = out.filter(function(r){ return r && re.test(String(r[f.col] ?? '')); });
+          } else if (f.op === 'in') {
+            out = out.filter(function(r){ return r && f.vals && f.vals.indexOf(r[f.col]) !== -1; });
+          }
+        }
+        if (state.order) {
+          const c = state.order.col, asc = state.order.asc;
+          out.sort(function(a,b){ const x=a&&a[c], y=b&&b[c]; if (x===y) return 0; return (x>y?1:-1) * (asc?1:-1); });
+        }
+        if (state.range) out = out.slice(state.range[0], state.range[1]+1);
+        if (state.limit != null) out = out.slice(0, state.limit);
+        return out;
+      }
+
+      // Each terminal operation returns a Thenable so awaiting the chain works.
+      function exec(method, body){
+        const url = '/api/data/' + encodeURIComponent(table);
+        return new Promise(function(resolve){
+          const opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+          if (body !== undefined) opts.body = JSON.stringify(body);
+          fetch(url, opts).then(function(r){ return r.json().then(function(j){ return { ok: r.ok, status: r.status, j: j }; }).catch(function(){ return { ok: r.ok, status: r.status, j: null }; }); })
+            .then(function(res){
+              if (!res.ok) return resolve({ data: null, error: { message: (res.j && res.j.error) || ('HTTP ' + res.status) }, status: res.status });
+              let data = res.j;
+              if (method === 'GET' && Array.isArray(data)) data = applyFilters(data);
+              if (state.single) data = (Array.isArray(data) ? data[0] : data) || null;
+              resolve({ data: data, error: null, status: res.status });
+            }).catch(function(e){ resolve({ data: null, error: { message: String(e && e.message || e) } }); });
+        });
+      }
+
+      // Make the chain itself awaitable (for SELECT after filters)
+      api.then = function(onF, onR){ return exec('GET').then(onF, onR); };
+
+      // INSERT
+      api.insert = function(values){
+        const payload = Array.isArray(values) ? values : [values];
+        const p = Promise.all(payload.map(function(v){ return exec('POST', v); }))
+          .then(function(results){
+            const errs = results.filter(function(r){ return r.error; });
+            if (errs.length) return { data: null, error: errs[0].error };
+            const data = results.map(function(r){ return r.data; });
+            return { data: state.single ? data[0] : data, error: null };
+          });
+        return Object.assign(p, { select: function(){ return p; }, single: function(){ state.single = true; return p; } });
+      };
+
+      // UPDATE
+      api.update = function(values){
+        const p = exec('GET').then(function(res){
+          if (res.error) return res;
+          const rows = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
+          if (!rows.length) return { data: state.single ? null : [], error: null };
+          return Promise.all(rows.map(function(r){
+            const id = r && (r.id || r._id);
+            if (!id) return { data: null, error: { message: 'row missing id' } };
+            return new Promise(function(resolve){
+              fetch('/api/data/' + encodeURIComponent(table) + '/' + encodeURIComponent(id), {
+                method: 'PUT', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(Object.assign({}, r, values)),
+              }).then(function(rr){ return rr.json().then(function(j){ return { ok: rr.ok, j: j }; }); })
+                .then(function(rr){ resolve(rr.ok ? { data: rr.j, error: null } : { data: null, error: { message: (rr.j && rr.j.error) || 'update failed' } }); })
+                .catch(function(e){ resolve({ data: null, error: { message: String(e) } }); });
+            });
+          })).then(function(results){
+            const errs = results.filter(function(r){ return r.error; });
+            if (errs.length) return { data: null, error: errs[0].error };
+            const data = results.map(function(r){ return r.data; });
+            return { data: state.single ? data[0] : data, error: null };
+          });
+        });
+        return Object.assign(p, { select: function(){ return p; }, single: function(){ state.single = true; return p; }, eq: api.eq });
+      };
+
+      // DELETE
+      api.delete = function(){
+        const p = exec('GET').then(function(res){
+          if (res.error) return res;
+          const rows = Array.isArray(res.data) ? res.data : (res.data ? [res.data] : []);
+          return Promise.all(rows.map(function(r){
+            const id = r && (r.id || r._id);
+            if (!id) return { ok: true };
+            return fetch('/api/data/' + encodeURIComponent(table) + '/' + encodeURIComponent(id), { method: 'DELETE' });
+          })).then(function(){ return { data: rows, error: null }; });
+        });
+        return Object.assign(p, { eq: api.eq });
+      };
+
+      api.upsert = api.insert;
+      return api;
+    }
+
+    function makeWeblyDataClient(){
+      const noopSub = { subscribe: function(){ return { unsubscribe: function(){} }; }, unsubscribe: function(){} };
+      const auth = {
+        getUser:    function(){ return Promise.resolve({ data: { user: null }, error: null }); },
+        getSession: function(){ return Promise.resolve({ data: { session: null }, error: null }); },
+        signInWithPassword: function(){ return Promise.resolve({ data: { user: null, session: null }, error: { message: 'auth not configured' } }); },
+        signUp:     function(){ return Promise.resolve({ data: { user: null, session: null }, error: { message: 'auth not configured' } }); },
+        signOut:    function(){ return Promise.resolve({ error: null }); },
+        onAuthStateChange: function(){ return { data: { subscription: { unsubscribe: function(){} } } }; },
+      };
+      const storage = {
+        from: function(){ return {
+          upload: function(){ return Promise.resolve({ data: null, error: { message: 'storage not configured' } }); },
+          getPublicUrl: function(p){ return { data: { publicUrl: '/api/data/_files/' + p } }; },
+          remove: function(){ return Promise.resolve({ data: null, error: null }); },
+        }; },
+      };
+      return {
+        from: function(table){ return buildQuery(table); },
+        auth: auth,
+        storage: storage,
+        channel: function(){ return { on: function(){ return this; }, subscribe: function(){ return noopSub; } }; },
+        removeChannel: function(){},
+        rpc: function(){ return Promise.resolve({ data: null, error: { message: 'rpc not available — use /api/data/*' } }); },
+      };
+    }
+
+    // Always expose a working client. Real Supabase is loaded lazily only if linked.
+    window.supabase = makeWeblyDataClient();
+    window.__WEBLY_DB_READY__ = true;
+    // Expose factory so app code that does createClient(url,key) still works.
+    window.__webly_createClient = function(){ return window.supabase; };
+  })();
+
+  // ───── Safety net: hide AI-generated "DB not configured" error banners ─────
+  // Uses MutationObserver to catch banners that appear AFTER user interaction
+  // (e.g. inside a submit handler), not just on initial load.
+  (function(){
+    const BLOCKED = [
+      'لم يتم تكوين قاعدة البيانات',
+      'يرجى ربط الخدمة',
+      'Supabase is not configured',
+      'Database not configured',
+      'لم يتم تكوين Supabase',
+    ];
+    function isBlocked(text){
+      if (!text) return false;
+      for (let i = 0; i < BLOCKED.length; i++) if (text.indexOf(BLOCKED[i]) !== -1) return true;
+      return false;
+    }
+    function scrubNode(node){
+      try {
+        if (!node || node.nodeType !== 1) return;
+        const text = node.innerText || node.textContent || '';
+        if (!isBlocked(text)) return;
+        // Walk up to find the smallest ancestor whose text is just the banner
+        let target = node;
+        let parent = node.parentElement;
+        while (parent && parent !== document.body) {
+          const ptext = (parent.innerText || parent.textContent || '').trim();
+          // If parent has roughly the same text (banner is its main content), keep climbing
+          if (ptext.length < text.length + 80 && isBlocked(ptext)) {
+            target = parent;
+            parent = parent.parentElement;
+          } else break;
+        }
+        // Replace banner with a friendly inline note instead of removing entirely
+        const note = document.createElement('div');
+        note.setAttribute('data-webly-replaced', '1');
+        note.style.cssText = 'padding:12px 16px;border-radius:12px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.25);color:#c4b5fd;font-size:13px;text-align:center;margin:8px 0;font-family:Cairo,Inter,system-ui,sans-serif';
+        note.textContent = '✨ قاعدة البيانات الافتراضية مفعّلة — يمكنك المتابعة.';
+        target.parentNode && target.parentNode.replaceChild(note, target);
+      } catch(_) {}
+    }
+    function scrubAll(root){
+      try {
+        const r = root || document.body;
+        if (!r) return;
+        // Quick check: nothing to do if body text doesn't contain any banner
+        const bodyText = r.innerText || r.textContent || '';
+        if (!isBlocked(bodyText)) return;
+        // Find leaf-ish elements containing the text
+        const walker = document.createTreeWalker(r, NodeFilter.SHOW_ELEMENT, null);
+        const candidates = [];
+        let n = walker.nextNode();
+        while (n) {
+          if (n.getAttribute && n.getAttribute('data-webly-replaced')) { n = walker.nextNode(); continue; }
+          const t = n.innerText || n.textContent || '';
+          if (isBlocked(t) && t.length < 400) candidates.push(n);
+          n = walker.nextNode();
+        }
+        // Pick the deepest matches (smallest containers first)
+        candidates.sort(function(a,b){ return (b.children?b.children.length:0) - (a.children?a.children.length:0); });
+        for (let i = 0; i < candidates.length; i++) scrubNode(candidates[i]);
+      } catch(_) {}
+    }
+    function start(){
+      scrubAll();
+      try {
+        const obs = new MutationObserver(function(mutations){
+          for (let i = 0; i < mutations.length; i++) {
+            const m = mutations[i];
+            if (m.addedNodes && m.addedNodes.length) { scrubAll(); return; }
+            if (m.type === 'characterData') { scrubAll(); return; }
+          }
+        });
+        obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      } catch(_) {}
+    }
+    if (document.readyState === 'complete' || document.readyState === 'interactive') setTimeout(start, 300);
+    else window.addEventListener('DOMContentLoaded', function(){ setTimeout(start, 300); });
+  })();
+</script>
+
+<script>
+  // ───── In-browser module loader ─────
+  const FILES = {"/main.jsx":"import React from 'react'\nimport ReactDOM from 'react-dom/client'\nimport { BrowserRouter } from 'react-router-dom'\nimport App from './App'\nimport './styles/tokens.css' // Import first\nimport './index.css' // Then main styles\n\nReactDOM.createRoot(document.getElementById('root')).render(\n  <React.StrictMode>\n    <BrowserRouter>\n      <App />\n    </BrowserRouter>\n  </React.StrictMode>,\n)\n","/styles/tokens.css":":root {\n  --bg: #1a1a1a;\n  --surface: #2c2c2c;\n  --surface-2: #383838;\n  --border: rgba(212, 175, 55, 0.2);\n  --text: #f5f5dc; /* Cream */\n  --text-muted: rgba(245, 245, 220, 0.7);\n  --accent-1: #d4af37;   /* Gold */\n  --accent-2: #800020;   /* Burgundy */\n  --accent-3: #f7e7ce;   /* Light cream for contrast */\n  --radius-card: 0.75rem;\n  --radius-pill: 9999px;\n  --shadow-glow: 0 10px 40px -15px rgba(212, 175, 55, 0.4);\n  --gradient-hero: linear-gradient(135deg, var(--accent-1), #b8860b, var(--accent-2));\n}\n* { box-sizing: border-box; }\nbody {\n  background-color: var(--bg);\n  color: var(--text);\n  -webkit-font-smoothing: antialiased;\n  -moz-osx-font-smoothing: grayscale;\n}\n.glass {\n  background: rgba(44, 44, 44, 0.5);\n  backdrop-filter: blur(15px);\n  border: 1px solid var(--border);\n  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);\n}\n","/lib/theme.js":"export const ui = {\n  card: \"rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] p-6 sm:p-8\",\n  cardHover: \"transition-all hover:border-[var(--accent-1)] hover:shadow-lg hover:-translate-y-1 hover:shadow-[var(--shadow-glow)]\",\n  btnPrimary: `inline-flex items-center gap-3 rounded-md bg-[var(--accent-1)] text-black px-6 py-3 font-semibold shadow-md transition-all hover:bg-yellow-400 hover:shadow-lg focus:ring-4 focus:ring-yellow-400/50`,\n  btnGhost: `inline-flex items-center gap-3 rounded-md border border-[var(--border)] bg-transparent px-6 py-3 font-medium text-[var(--accent-3)] hover:bg-[var(--surface-2)] transition-colors`,\n  section: \"py-16 sm:py-24 lg:py-28 px-4 sm:px-6 lg:px-8\",\n  container: \"mx-auto max-w-7xl\",\n  h1: \"text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-center font-['Cairo'] text-[var(--accent-3)]\",\n  h2: \"text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--accent-1)] font-['Cairo']\",\n  h3: \"text-2xl sm:text-3xl font-semibold text-[var(--accent-3)] font-['Cairo']\",\n  ornateBorder: \"border-4 border-double border-[var(--accent-1)] p-4 rounded-lg\",\n  arabicText: \"font-['Cairo'] leading-relaxed text-lg text-[var(--text-muted)]\",\n};\n","/index.css":"@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Inter:wght@400;700&display=swap');\n\n@tailwind base;\n@tailwind components;\n@tailwind utilities;\n\nbody {\n  font-family: 'Inter', sans-serif;\n  direction: rtl;\n}\n\n.font-cairo {\n  font-family: 'Cairo', sans-serif;\n}\n","/App.jsx":"import React, { Suspense, lazy } from 'react';\nimport { Routes, Route } from 'react-router-dom';\nimport NavbarClassic from './components/NavbarClassic';\nimport FooterOrnate from './components/FooterOrnate';\n\nconst Home = lazy(() => import('./pages/Home'));\nconst Legacy = lazy(() => import('./pages/Legacy'));\nconst Discography = lazy(() => import('./pages/Discography'));\nconst Gallery = lazy(() => import('./pages/Gallery'));\nconst Tours = lazy(() => import('./pages/Tours'));\nconst Contact = lazy(() => import('./pages/Contact'));\n\nconst LoadingFallback = () => (\n  <div className=\"w-full h-screen flex items-center justify-center bg-[var(--bg)] text-[var(--accent-1)]\">\n    <p className=\"text-2xl font-cairo animate-pulse\">جاري تحميل تراث كوكب الشرق...</p>\n  </div>\n);\n\nfunction App() {\n  return (\n    <div className=\"bg-[var(--bg)] min-h-screen text-[var(--text)]\">\n      <NavbarClassic />\n      <main>\n        <Suspense fallback={<LoadingFallback />}>\n          <Routes>\n            <Route path=\"/\" element={<Home />} />\n            <Route path=\"/legacy\" element={<Legacy />} />\n            <Route path=\"/discography\" element={<Discography />} />\n            <Route path=\"/gallery\" element={<Gallery />} />\n            <Route path=\"/tours\" element={<Tours />} />\n            <Route path=\"/contact\" element={<Contact />} />\n            {/* Add 404 Page Later */}\n            <Route path=\"*\" element={<div>الصفحة غير موجودة</div>} />\n          </Routes>\n        </Suspense>\n      </main>\n      <FooterOrnate />\n    </div>\n  );\n}\n\nexport default App;\n","/components/NavbarClassic.jsx":"import React, { useState } from 'react';\nimport { Link, NavLink } from 'react-router-dom';\nimport { ui } from '../lib/theme';\nimport { Menu, X } from 'lucide-react';\n\nconst navLinks = [\n  { name: \"الرئيسية\", path: \"/\" },\n  { name: \"المسيرة الفنية\", path: \"/legacy\" },\n  { name: \"الأرشيف الغنائي\", path: \"/discography\" },\n  { name: \"معرض الصور\", path: \"/gallery\" },\n  { name: \"الرحلات الخارجية\", path: \"/tours\" },\n  { name: \"تواصل\", path: \"/contact\" },\n];\n\nconst NavbarClassic = () => {\n  const [isOpen, setIsOpen] = useState(false);\n\n  const activeLinkStyle = {\n    color: 'var(--accent-1)',\n    textShadow: '0 0 10px var(--accent-1)',\n    fontWeight: 'bold',\n  };\n\n  return (\n    <header className=\"sticky top-0 z-50 w-full glass border-b border-[var(--border)]\">\n      <div className={`${ui.container} flex items-center justify-between h-20 px-4 sm:px-6`}>\n        <Link to=\"/\" className=\"flex items-center gap-3\">\n          <img src=\"https://images.pexels.com/photos/595699/pexels-photo-595699.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940\" alt=\"Gramophone Icon\" className=\"h-10 w-10 filter grayscale brightness-200 invert\" />\n          <h1 className=\"text-2xl font-cairo font-bold text-[var(--accent-3)] tracking-wider\">كوكب الشرق</h1>\n        </Link>\n\n        <nav className=\"hidden md:flex items-center gap-6\">\n          {navLinks.map((link) => (\n            <NavLink\n              key={link.path}\n              to={link.path}\n              style={({ isActive }) => isActive ? activeLinkStyle : {}}\n              className=\"text-lg font-medium text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors duration-300 font-cairo\"\n            >\n              {link.name}\n            </NavLink>\n          ))}\n        </nav>\n\n        <div className=\"md:hidden\">\n          <button onClick={() => setIsOpen(!isOpen)} className=\"text-[var(--accent-3)]\">\n            {isOpen ? <X size={28} /> : <Menu size={28} />}\n          </button>\n        </div>\n      </div>\n\n      {/* Mobile Menu */}\n      {isOpen && (\n        <div className=\"md:hidden absolute top-20 left-0 w-full bg-[var(--surface)] shadow-lg\">\n          <nav className=\"flex flex-col items-center p-6 space-y-4\">\n            {navLinks.map((link) => (\n              <NavLink\n                key={link.path}\n                to={link.path}\n                onClick={() => setIsOpen(false)}\n                style={({ isActive }) => isActive ? activeLinkStyle : {}}\n                className=\"text-xl font-cairo text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors w-full text-center py-2\"\n              >\n                {link.name}\n              </NavLink>\n            ))}\n          </nav>\n        </div>\n      )}\n    </header>\n  );\n};\n\nexport default NavbarClassic;\n","/components/FooterOrnate.jsx":"import React from 'react';\nimport { Link } from 'react-router-dom';\nimport { ui } from '../lib/theme';\nimport { Music, Film, Mic, Award } from 'lucide-react';\n\nconst FooterOrnate = () => {\n  const currentYear = new Date().getFullYear();\n\n  return (\n    <footer className={`${ui.section} bg-black/50 border-t-2 border-double border-[var(--border)]`}>\n      <div className={`${ui.container}`}>\n        <div className=\"grid grid-cols-1 md:grid-cols-4 gap-12 text-center md:text-right\">\n          \n          <div className=\"md:col-span-1 flex flex-col items-center md:items-start\">\n            <h3 className=\"text-2xl font-cairo font-bold text-[var(--accent-1)] mb-4 tracking-wider\">كوكب الشرق</h3>\n            <p className={`${ui.arabicText} text-sm max-w-sm`}>\n              الموقع الأرشيفي الشامل لسيدة الغناء العربي، أم كلثوم. رحلة فنية وثقافية خالدة.\n            </p>\n            <img src=\"https://raw.githubusercontent.com/msmtr/kawkab-site/main/assets/signature.png\" alt=\"Umm Kulthum Signature\" className=\"w-32 mt-4 filter invert opacity-70\" />\n          </div>\n\n          <div>\n            <h4 className={`${ui.h3} mb-4`}>أقسام الموقع</h4>\n            <ul className=\"space-y-3\">\n              <li><Link to=\"/legacy\" className=\"text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors\">المسيرة</Link></li>\n              <li><Link to=\"/discography\" className=\"text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors\">الأرشيف</Link></li>\n              <li><Link to=\"/gallery\" className=\"text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors\">الصور</Link></li>\n               <li><Link to=\"/tours\" className=\"text-[var(--text-muted)] hover:text-[var(--accent-1)] transition-colors\">الرحلات</Link></li>\n            </ul>\n          </div>\n\n          <div>\n             <h4 className={`${ui.h3} mb-4`}>محتويات</h4>\n            <ul className=\"space-y-3\">\n              <li className=\"flex items-center justify-center md:justify-start gap-2\"><Mic size={18} className=\"text-[var(--accent-1)]\"/><span className=\"text-[var(--text-muted)]\">أغاني خالدة</span></li>\n              <li className=\"flex items-center justify-center md:justify-start gap-2\"><Film size={18} className=\"text-[var(--accent-1)]\"/><span className=\"text-[var(--text-muted)]\">أفلام سينمائية</span></li>\n              <li className=\"flex items-center justify-center md:justify-start gap-2\"><Award size={18} className=\"text-[var(--accent-1)]\"/><span className=\"text-[var(--text-muted)]\">أوسمة وجوائز</span></li>\n              <li className=\"flex items-center justify-center md:justify-start gap-2\"><Music size={18} className=\"text-[var(--accent-1)]\"/><span className=\"text-[var(--text-muted)]\">حفلات نادرة</span></li>\n            </ul>\n          </div>\n\n          <div>\n            <h4 className={`${ui.h3} mb-4`}>تواصل</h4>\n            <p className=\"text-[var(--text-muted)] mb-4\">للمساهمة في الأرشيف أو للإبلاغ عن خطأ.</p>\n            <Link to=\"/contact\" className={`${ui.btnGhost} w-full md:w-auto`}>تواصل معنا</Link>\n          </div>\n        </div>\n\n        <div className=\"text-center text-[var(--text-muted)] pt-12 mt-12 border-t border-[var(--border)]\">\n          <p>&copy; {currentYear} موقع كوكب الشرق. كل الحقوق محفوظة.</p>\n          <p className=\"text-sm mt-2\">تم تطويره بواسطة Webly AI بحب وتقدير لتراث أم كلثوم.</p>\n        </div>\n      </div>\n    </footer>\n  );\n};\n\nexport default FooterOrnate;\n","/pages/Home.jsx":"import React from 'react';\nimport { Link } from 'react-router-dom';\nimport { ui } from '../lib/theme';\nimport { ArrowLeft, ChevronsDown, Music, Film, Mic, Award } from 'lucide-react';\nimport { motion } from 'framer-motion';\n\nconst ArabicTypographyHeader = ({ title, subtitle }) => (\n  <div className=\"text-center mb-16\">\n    <h2 className={`${ui.h2} text-[var(--accent-1)]`}>{title}</h2>\n    <p className={`text-xl sm:text-2xl ${ui.arabicText} text-[var(--text-muted)] mt-4 max-w-3xl mx-auto`}>{subtitle}</p>\n  </div>\n);\n\nconst FossilEffectCard = ({ icon, title, children, delay = 0 }) => (\n    <motion.div \n        initial={{ opacity: 0, y: 50 }}\n        whileInView={{ opacity: 1, y: 0 }}\n        transition={{ duration: 0.7, delay }}\n        viewport={{ once: true }}\n        className={`${ui.card} ${ui.cardHover} text-center`}\n    >\n        <div className=\"flex justify-center mb-4\">\n            <div className=\"p-4 bg-[var(--surface-2)] rounded-full border border-[var(--border)]\">\n                {icon}\n            </div>\n        </div>\n        <h3 className={`${ui.h3} mb-3`}>{title}</h3>\n        <p className={`${ui.arabicText} text-sm`}>{children}</p>\n    </motion.div>\n);\n\nconst Home = () => {\n\n  const heroImage = \"https://images.pexels.com/photos/29895393/pexels-photo-29895393.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940\";\n\n  return (\n    <div className=\"overflow-x-hidden\">\n      {/* Hero Section */}\n      <section \n        className=\"relative min-h-screen flex items-center justify-center text-white text-center\"\n        style={{\n            backgroundImage: `url('${heroImage}')`,\n            backgroundSize: 'cover',\n            backgroundPosition: 'center',\n            backgroundAttachment: 'fixed'\n        }}\n      >\n        <div className=\"absolute inset-0 bg-black/70 backdrop-blur-sm\"></div>\n        <div className=\"relative z-10 px-4\">\n            <motion.h1 \n                initial={{ opacity: 0, y: -50 }}\n                animate={{ opacity: 1, y: 0 }}\n                transition={{ duration: 1 }}\n                className=\"text-5xl sm:text-7xl lg:text-8xl font-black font-cairo tracking-tight uppercase\">\n                <span className=\"text-[var(--accent-3)]\">كوكب</span> <span className=\"text-[var(--accent-1)]\">الشرق</span>\n            </motion.h1>\n            <motion.p \n                initial={{ opacity: 0 }}\n                animate={{ opacity: 1 }}\n                transition={{ duration: 1, delay: 0.5 }}\n                className=\"mt-6 text-xl sm:text-2xl max-w-3xl mx-auto text-[var(--text-muted)] font-cairo\"\n            >\n                صوت مصر الخالد وسيدة الغناء العربي التي وحدت الوجدان من المحيط إلى الخليج.\n            </motion.p>\n            <motion.div \n                initial={{ opacity: 0, scale: 0.8 }}\n                animate={{ opacity: 1, scale: 1 }}\n                transition={{ duration: 0.8, delay: 1 }}\n                className=\"mt-12 flex flex-col sm:flex-row items-center justify-center gap-4\"\n            >\n                <Link to=\"/discography\" className={`${ui.btnPrimary}`}>\n                    استمع للأرشيف \n                    <Music className=\"inline-block\"/>\n                </Link>\n                <Link to=\"/legacy\" className={`${ui.btnGhost}`}>\n                    اكتشف المسيرة \n                     <ArrowLeft className=\"inline-block\"/>\n                </Link>\n            </motion.div>\n        </div>\n         <motion.div\n            initial={{ opacity: 0 }}\n            animate={{ opacity: 1 }}\n            transition={{ duration: 1, delay: 1.5 }}\n            className=\"absolute bottom-10 left-1/2 -translate-x-1/2\"\n        >\n            <ChevronsDown className=\"w-8 h-8 text-[var(--accent-1)] animate-bounce\" />\n        </motion.div>\n      </section>\n\n      {/* Intro Section */}\n      <section className={`${ui.section} bg-[var(--surface)]`}>\n        <div className={`${ui.container}`}>\n            <ArabicTypographyHeader \n                title=\"سيرة أمة في صوت\"\n                subtitle=\"لم تكن أم كلثوم مجرد مطربة، بل كانت رمزًا ثقافيًا وحضاريًا، سفيرة للفن العربي الأصيل، وجزءًا لا يتجزء من تاريخ مصر الحديث ونضالها الوطني. صوتها الذي صدح لأكثر من نصف قرن، شكل وعي أجيال بأكملها.\"\n            />\n            <div className=\"grid md:grid-cols-2 gap-8 items-center mt-16\">\n                <motion.div\n                    initial={{ opacity: 0, x: 50 }}\n                    whileInView={{ opacity: 1, x: 0 }}\n                    transition={{ duration: 0.8 }}\n                    viewport={{ once: true }}\n                    className={`${ui.ornateBorder}`}\n                >\n                    <img src=\"https://raw.githubusercontent.com/msmtr/kawkab-site/main/assets/om-kalthoum-2.jpg\" alt=\"أم كلثوم\" className=\"rounded-md w-full h-auto\" />\n                </motion.div>\n                <motion.div\n                    initial={{ opacity: 0, x: -50 }}\n                    whileInView={{ opacity: 1, x: 0 }}\n                    transition={{ duration: 0.8 }}\n                    viewport={{ once: true }}\n                >\n                    <div className={`${ui.arabicText} mb-6`}>\n                        وُلدت فاطمة إبراهيم السيد البلتاجي، المعروفة بأم كلثوم، في قرية طماي الزهايرة بمحافظة الدقهلية. منذ طفولتها المبكرة، أظهرت موهبة فذة في الغناء، حيث كانت تتلو القرآن الكريم والتواشيح الدينية. انتقلت إلى القاهرة في عشرينيات القرن الماضي، وهناك بدأت رحلتها الأسطورية التي غيرت وجه الموسيقى العربية إلى الأبد.\n                    </div>\n                    <div className={`${ui.arabicText}`}>\n                        تعاونت مع ألمع الشعراء والملحنين، من أحمد رامي وبيرم التونسي إلى رياض السنباطي ومحمد عبد الوهاب وبليغ حمدي، مقدمةً أعمالاً خالدة مثل \"الأطلال\"، \"إنت عمري\"، و\"سيرة الحب\". كانت حفلاتها الشهرية مساء كل أول خميس من الشهر، حدثًا ينتظره العالم العربي بأسره.\n                    </div>\n                    <Link to=\"/legacy\" className={`mt-8 ${ui.btnGhost}`}>\n                        اقرأ المزيد عن مسيرتها <ArrowLeft className=\"inline-block\"/>\n                    </Link>\n                </motion.div>\n            </div>\n        </div>\n      </section>\n      \n      {/* Features Section */}\n      <section className={`${ui.section}`}>\n        <div className={`${ui.container}`}>\n            <ArabicTypographyHeader \n                title=\"إرث فني لا يضاهى\"\n                subtitle=\"استكشف جوانب مختلفة من مسيرة كوكب الشرق، من أغانيها الخالدة وأفلامها السينمائية إلى الجوائز التي نالتها اعترافًا بموهبتها الاستثنائية.\"\n            />\n            <div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8\">\n                <FossilEffectCard icon={<Mic size={32} className=\"text-[var(--accent-1)]\" />} title=\"أغاني خالدة\" delay={0}>\n                    مكتبة تضم مئات الأغاني والقصائد التي شكلت ذروة الطرب العربي، من الطقاطيق القصيرة إلى القصائد الملحمية التي تتجاوز الساعة.\n                </FossilEffectCard>\n                <FossilEffectCard icon={<Film size={32} className=\"text-[var(--accent-1)]\" />} title=\"السينما الكلثومية\" delay={0.2}>\n                    شاركت في 6 أفلام سينمائية بين عامي 1936 و 1947، قدمت فيها أشهر أغانيها وتركت بصمة مميزة في تاريخ السينما الغنائية العربية.\n                </FossilEffectCard>\n                <FossilEffectCard icon={<Award size={32} className=\"text-[var(--accent-1)]\" />} title=\"أوسمة وتكريمات\" delay={0.4}>\n                    نالت أعلى الأوسمة من ملوك ورؤساء الدول العربية، بما في ذلك قلادة النيل العظمى، ووسام الاستحقاق من الدرجة الأولى.\n                </FossilEffectCard>\n                 <FossilEffectCard icon={<Music size={32} className=\"text-[var(--accent-1)]\" />} title=\"حفلات أسطورية\" delay={0.6}>\n                    كانت حفلاتها الشهرية حدثًا ثقافيًا واجتماعيًا بارزًا. وأحيت حفلات تاريخية في باريس ومدن عربية لدعم المجهود الحربي.\n                </FossilEffectCard>\n            </div>\n        </div>\n      </section>\n\n      {/* CTA Section */}\n       <section className={`${ui.section} bg-[var(--surface-2)]`}>\n        <div className={`${ui.container} text-center ${ui.ornateBorder} border-[var(--accent-2)]`}>\n             <ArabicTypographyHeader \n                title=\"اكتشف الأرشيف الكامل\"\n                subtitle=\"اغمر حواسك في عالم أم كلثوم. تصفح الأرشيف الغنائي الكامل، شاهد لقطات نادرة من أفلامها، واستكشف مسيرتها الفنية بالتفصيل.\"\n            />\n            <div className=\"mt-8\">\n                <Link to=\"/discography\" className={`${ui.btnPrimary} text-lg`}>\n                   اذهب إلى الأرشيف الغنائي <Music className=\"inline-block\"/>\n                </Link>\n            </div>\n        </div>\n      </section>\n\n    </div>\n  );\n};\n\nexport default Home;\n","/components/ArabicTypographyHeader.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\n\nconst ArabicTypographyHeader = ({ title, subtitle, level = 'h2' }) => {\n  const Tag = level;\n  const a11y = {\n    h1: ui.h1,\n    h2: ui.h2,\n    h3: ui.h3,\n  }\n  return (\n    <div className=\"text-center mb-12 sm:mb-16\">\n      <Tag className={`${a11y[level]} text-[var(--accent-1)]`}>{title}</Tag>\n      {subtitle && <p className={`text-lg sm:text-xl ${ui.arabicText} text-[var(--text-muted)] mt-4 max-w-4xl mx-auto`}>{subtitle}</p>}\n    </div>\n  );\n};\n\nexport default ArabicTypographyHeader;\n","/components/FossilEffectCard.jsx":"import React from 'react';\nimport { motion } from 'framer-motion';\nimport { ui } from '../lib/theme';\n\nconst FossilEffectCard = ({ icon, title, children, delay = 0 }) => (\n  <motion.div\n    initial={{ opacity: 0, y: 50 }}\n    whileInView={{ opacity: 1, y: 0 }}\n    transition={{ duration: 0.7, delay: delay * 0.2 }}\n    viewport={{ once: true }}\n    className={`${ui.card} ${ui.cardHover} text-center flex flex-col`}\n  >\n    <div className=\"flex-grow\">\n      <div className=\"flex justify-center mb-5\">\n        <div className=\"p-4 bg-[var(--surface-2)] rounded-full border border-[var(--border)] text-[var(--accent-1)]\">\n          {icon}\n        </div>\n      </div>\n      <h3 className={`${ui.h3} mb-3`}>{title}</h3>\n      <p className={`${ui.arabicText} text-sm text-[var(--text-muted)]`}>{children}</p>\n    </div>\n  </motion.div>\n);\n\nexport default FossilEffectCard;\n","/pages/Legacy.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\nimport ArabicTypographyHeader from '../components/ArabicTypographyHeader';\n\nconst Legacy = () => {\n  return (\n    <div className=\"pt-24 min-h-screen\">\n      <section className={ui.section}>\n        <div className={ui.container}>\n          <ArabicTypographyHeader \n            title=\"المسيرة الفنية\" \n            subtitle=\"رحلة كوكب الشرق من قرية طماي الزهايرة إلى عرش الغناء العربي\"\n          />\n          <div className=\"grid md:grid-cols-2 gap-12 mt-12 items-center\">\n            <div className={ui.arabicText}>\n              <p className=\"mb-4\">بدأت أم كلثوم مسيرتها في سن مبكرة، حيث كانت تنشد التواشيح الدينية مع والدها وأخيها في الموالد والقرى. وبسرعة البرق، لفت صوتها القوي والرخيم أنظار كبار الملحنين والشعراء في القاهرة.</p>\n              <p>شهدت الثلاثينيات والأربعينيات قمة نضجها الفني، حيث شكلت ثنائيات تاريخية مع عمالقة مثل أحمد رامي والقصبجي والسنباطي، مما جعلها أيقونة وطنية تتجاوز حدود الغناء لتصبح رمزاً للهوية العربية.</p>\n            </div>\n            <div className={ui.ornateBorder}>\n              <img src=\"https://images.pexels.com/photos/164745/pexels-photo-164745.jpeg?auto=compress&cs=tinysrgb&w=800\" alt=\"Legacy\" className=\"rounded shadow-xl\" />\n            </div>\n          </div>\n        </div>\n      </section>\n    </div>\n  );\n};\n\nexport default Legacy;\n","/pages/Discography.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\nimport ArabicTypographyHeader from '../components/ArabicTypographyHeader';\nimport { Music } from 'lucide-react';\n\nconst songs = [\n  { title: \"إنت عمري\", year: \"1964\", composer: \"محمد عبد الوهاب\" },\n  { title: \"الأطلال\", year: \"1966\", composer: \"رياض السنباطي\" },\n  { title: \"ألف ليلة وليلة\", year: \"1969\", composer: \"بليغ حمدي\" },\n  { title: \"سيرة الحب\", year: \"1964\", composer: \"بليغ حمدي\" },\n  { title: \"حب إيه\", year: \"1960\", composer: \"بليغ حمدي\" },\n  { title: \"هجرتك\", year: \"1959\", composer: \"رياض السنباطي\" },\n];\n\nconst Discography = () => {\n  return (\n    <div className=\"pt-24 min-h-screen\">\n      <section className={ui.section}>\n        <div className={ui.container}>\n          <ArabicTypographyHeader \n            title=\"الأرشيف الغنائي\" \n            subtitle=\"قائمة ببعض الروائع الغنائية التي قدمتها سيدة الغناء العربي\"\n          />\n          <div className=\"grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-12\">\n            {songs.map((song, i) => (\n              <div key={i} className={`${ui.card} ${ui.cardHover} flex items-center gap-4`}>\n                <div className=\"bg-[var(--accent-1)] p-3 rounded-full text-black\">\n                  <Music size={24} />\n                </div>\n                <div>\n                  <h3 className=\"text-xl font-bold text-[var(--accent-3)]\">{song.title}</h3>\n                  <p className=\"text-sm text-[var(--text-muted)]\">{song.composer} - {song.year}</p>\n                </div>\n              </div>\n            ))}\n          </div>\n        </div>\n      </section>\n    </div>\n  );\n};\n\nexport default Discography;\n","/pages/Gallery.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\nimport ArabicTypographyHeader from '../components/ArabicTypographyHeader';\n\nconst images = [\n  \"https://images.pexels.com/photos/595699/pexels-photo-595699.jpeg\",\n  \"https://images.pexels.com/photos/164745/pexels-photo-164745.jpeg\",\n  \"https://images.pexels.com/photos/29895393/pexels-photo-29895393.jpeg\",\n  \"https://images.pexels.com/photos/4038337/pexels-photo-4038337.jpeg\",\n];\n\nconst Gallery = () => {\n  return (\n    <div className=\"pt-24 min-h-screen\">\n      <section className={ui.section}>\n        <div className={ui.container}>\n          <ArabicTypographyHeader \n            title=\"معرض الصور\" \n            subtitle=\"لقطات نادرة من حياة وحفلات كوكب الشرق\"\n          />\n          <div className=\"grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-12\">\n            {images.map((img, i) => (\n              <div key={i} className=\"overflow-hidden rounded-lg border border-[var(--border)] group\">\n                <img \n                  src={img} \n                  alt=\"Umm Kulthum\" \n                  className=\"w-full h-64 object-cover transition-transform duration-500 group-hover:scale-110\" \n                />\n              </div>\n            ))}\n          </div>\n        </div>\n      </section>\n    </div>\n  );\n};\n\nexport default Gallery;\n","/pages/Tours.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\nimport ArabicTypographyHeader from '../components/ArabicTypographyHeader';\nimport { MapPin } from 'lucide-react';\n\nconst tours = [\n  { city: \"باريس\", venue: \"مسرح الأولمبيا\", year: \"1967\" },\n  { city: \"بغداد\", venue: \"سينما رويال\", year: \"1932\" },\n  { city: \"دمشق\", venue: \"معرض دمشق الدولي\", year: \"1958\" },\n  { city: \"تونس\", venue: \"الملعب البلدي\", year: \"1968\" },\n];\n\nconst Tours = () => {\n  return (\n    <div className=\"pt-24 min-h-screen\">\n      <section className={ui.section}>\n        <div className={ui.container}>\n          <ArabicTypographyHeader \n            title=\"الرحلات الخارجية\" \n            subtitle=\"حفلات المجهود الحربي والجولات التي طافت بها العالم العربي والغربي\"\n          />\n          <div className=\"mt-12 space-y-4\">\n            {tours.map((tour, i) => (\n              <div key={i} className={`${ui.card} flex justify-between items-center`}>\n                <div className=\"flex items-center gap-4\">\n                  <MapPin className=\"text-[var(--accent-1)]\" />\n                  <div>\n                    <h3 className=\"text-xl font-bold font-cairo\">{tour.city}</h3>\n                    <p className=\"text-[var(--text-muted)]\">{tour.venue}</p>\n                  </div>\n                </div>\n                <div className=\"text-[var(--accent-1)] font-bold text-lg\">{tour.year}</div>\n              </div>\n            ))}\n          </div>\n        </div>\n      </section>\n    </div>\n  );\n};\n\nexport default Tours;\n","/pages/Contact.jsx":"import React from 'react';\nimport { ui } from '../lib/theme';\nimport ArabicTypographyHeader from '../components/ArabicTypographyHeader';\n\nconst Contact = () => {\n  return (\n    <div className=\"pt-24 min-h-screen\">\n      <section className={ui.section}>\n        <div className={ui.container}>\n          <ArabicTypographyHeader \n            title=\"تواصل معنا\" \n            subtitle=\"للمساهمة في الأرشيف أو طرح الاستفسارات\"\n          />\n          <div className=\"max-w-2xl mx-auto mt-12 bg-[var(--surface)] p-8 rounded-lg border border-[var(--border)]\">\n            <form className=\"space-y-6\" onSubmit={(e) => e.preventDefault()}>\n              <div>\n                <label className=\"block text-[var(--accent-1)] mb-2 font-cairo\">الاسم</label>\n                <input type=\"text\" className=\"w-full bg-black/30 border border-[var(--border)] p-3 rounded text-white focus:outline-none focus:border-[var(--accent-1)]\" />\n              </div>\n              <div>\n                <label className=\"block text-[var(--accent-1)] mb-2 font-cairo\">البريد الإلكتروني</label>\n                <input type=\"email\" className=\"w-full bg-black/30 border border-[var(--border)] p-3 rounded text-white focus:outline-none focus:border-[var(--accent-1)]\" />\n              </div>\n              <div>\n                <label className=\"block text-[var(--accent-1)] mb-2 font-cairo\">الرسالة</label>\n                <textarea rows=\"4\" className=\"w-full bg-black/30 border border-[var(--border)] p-3 rounded text-white focus:outline-none focus:border-[var(--accent-1)]\"></textarea>\n              </div>\n              <button disabled className={`${ui.btnPrimary} w-full justify-center`}>إرسال</button>\n            </form>\n          </div>\n        </div>\n      </section>\n    </div>\n  );\n};\n\nexport default Contact;\n"};
+  const ENTRY = "/main.jsx";
+  const moduleCache = Object.create(null);
+
+  function tryResolve(path) {
+    if (FILES[path] !== undefined) return path;
+    for (const ext of ['.jsx', '.tsx', '.js', '.ts', '.css']) {
+      if (FILES[path + ext] !== undefined) return path + ext;
+    }
+    for (const ext of ['.jsx', '.tsx', '.js', '.ts']) {
+      if (FILES[path + '/index' + ext] !== undefined) return path + '/index' + ext;
+    }
+    return null;
+  }
+
+  function resolvePath(from, spec) {
+    // External (bare) — handled via importmap
+    if (!spec.startsWith('.') && !spec.startsWith('/')) return null;
+    const base = from.replace(/[^/]+$/, '');
+    const raw = spec.startsWith('/') ? spec : (base + spec);
+    const segs = [];
+    for (const s of raw.split('/')) {
+      if (s === '' || s === '.') continue;
+      if (s === '..') segs.pop();
+      else segs.push(s);
+    }
+    return tryResolve('/' + segs.join('/'));
+  }
+
+  const NO_DEFAULT_EXTERNALS = new Set([
+    'react-dom/client', 'react-router-dom', 'lucide-react', 'framer-motion',
+    'recharts', 'date-fns', 'zustand', 'nanoid',
+  ]);
+
+  function noDefaultExternalImportPlugin(babel) {
+    const t = babel.types;
+    return { visitor: {
+      ImportDeclaration(path) {
+        const source = path.node.source.value;
+        if (!NO_DEFAULT_EXTERNALS.has(source)) return;
+        const defaultSpecs = path.node.specifiers.filter((s) =>
+          t.isImportDefaultSpecifier(s) || (t.isImportSpecifier(s) && s.imported && s.imported.name === 'default')
+        );
+        if (!defaultSpecs.length) return;
+        const rest = path.node.specifiers.filter((s) => !defaultSpecs.includes(s));
+        const namespaceImports = defaultSpecs.map((s) =>
+          t.importDeclaration([t.importNamespaceSpecifier(t.identifier(s.local.name))], t.stringLiteral(source))
+        );
+        if (rest.length) {
+          path.node.specifiers = rest;
+          path.insertBefore(namespaceImports);
+        } else {
+          path.replaceWithMultiple(namespaceImports);
+        }
+      },
+      ExportNamedDeclaration(path) {
+        const source = path.node.source && path.node.source.value;
+        if (!source || !NO_DEFAULT_EXTERNALS.has(source)) return;
+        const defaultSpecs = path.node.specifiers.filter((s) => s.local && s.local.name === 'default');
+        if (!defaultSpecs.length) return;
+        const rest = path.node.specifiers.filter((s) => !defaultSpecs.includes(s));
+        const replacements = [];
+        for (const spec of defaultSpecs) {
+          const uid = path.scope.generateUidIdentifierBasedOnNode(spec.exported);
+          replacements.push(t.importDeclaration([t.importNamespaceSpecifier(uid)], t.stringLiteral(source)));
+          replacements.push(t.exportNamedDeclaration(null, [t.exportSpecifier(uid, spec.exported)]));
+        }
+        if (rest.length) replacements.push(t.exportNamedDeclaration(null, rest, t.stringLiteral(source)));
+        path.replaceWithMultiple(replacements);
+      },
+    }};
+  }
+
+  function safeReactRouterPlugin(babel) {
+    const t = babel.types;
+    return { visitor: {
+      ImportDeclaration(path) {
+        if (path.node.source.value !== 'react-router-dom') return;
+        const browserRouter = path.node.specifiers.find((s) =>
+          t.isImportSpecifier(s) && s.imported && (s.imported.name || s.imported.value) === 'BrowserRouter'
+        );
+        if (!browserRouter) return;
+        const localName = browserRouter.local.name;
+        const base = path.scope.generateUidIdentifier(localName + 'Base');
+        const useCtx = path.scope.generateUidIdentifier('useInRouterContext');
+        const reactNs = path.scope.generateUidIdentifier('ReactRouterSafeReact');
+        const rest = path.node.specifiers.filter((s) => s !== browserRouter);
+        path.node.specifiers = [
+          t.importSpecifier(base, t.identifier('BrowserRouter')),
+          t.importSpecifier(useCtx, t.identifier('useInRouterContext')),
+          ...rest,
+        ];
+        path.insertBefore(t.importDeclaration([t.importNamespaceSpecifier(reactNs)], t.stringLiteral('react')));
+        path.insertAfter(t.variableDeclaration('const', [t.variableDeclarator(
+          t.identifier(localName),
+          t.functionExpression(null, [t.identifier('props')], t.blockStatement([
+            t.variableDeclaration('let', [t.variableDeclarator(t.identifier('inside'), t.booleanLiteral(false))]),
+            t.tryStatement(
+              t.blockStatement([t.expressionStatement(t.assignmentExpression('=', t.identifier('inside'), t.callExpression(useCtx, [])))]),
+              t.catchClause(t.identifier('_e'), t.blockStatement([])),
+            ),
+            t.ifStatement(t.identifier('inside'), t.returnStatement(t.memberExpression(t.identifier('props'), t.identifier('children')))),
+            t.returnStatement(t.callExpression(
+              t.memberExpression(reactNs, t.identifier('createElement')),
+              [base, t.identifier('props'), t.memberExpression(t.identifier('props'), t.identifier('children'))],
+            )),
+          ])),
+        )]));
+      },
+    }};
+  }
+
+  function localNamedImportFallbackPlugin(currentPath, helperName) {
+    return function(babel) {
+      const t = babel.types;
+      const isLocal = function(source) { return typeof source === 'string' && !!resolvePath(currentPath, source); };
+      const pickCall = function(ns, importedName) {
+        return t.callExpression(t.identifier(helperName), [ns, t.stringLiteral(importedName)]);
+      };
+      return { visitor: {
+        ImportDeclaration(path) {
+          const source = path.node.source.value;
+          if (!isLocal(source) || path.node.importKind === 'type') return;
+          const named = path.node.specifiers.filter((s) => t.isImportSpecifier(s) && s.importKind !== 'type');
+          if (!named.length) return;
+          const keep = path.node.specifiers.filter((s) => !named.includes(s));
+          const ns = path.scope.generateUidIdentifier('webly_mod');
+          const replacements = [t.importDeclaration([t.importNamespaceSpecifier(ns)], t.stringLiteral(source))];
+          if (keep.length) replacements.push(t.importDeclaration(keep, t.stringLiteral(source)));
+          for (const spec of named) {
+            const imported = spec.imported && (spec.imported.name || spec.imported.value);
+            if (!imported) continue;
+            replacements.push(t.variableDeclaration('const', [
+              t.variableDeclarator(spec.local, pickCall(ns, imported)),
+            ]));
+          }
+          path.replaceWithMultiple(replacements);
+        },
+        ExportNamedDeclaration(path) {
+          const source = path.node.source && path.node.source.value;
+          if (!source || !isLocal(source) || !path.node.specifiers.length) return;
+          const ns = path.scope.generateUidIdentifier('webly_reexport');
+          const replacements = [t.importDeclaration([t.importNamespaceSpecifier(ns)], t.stringLiteral(source))];
+          const exportSpecs = [];
+          for (const spec of path.node.specifiers) {
+            const imported = spec.local && (spec.local.name || spec.local.value);
+            if (!imported) continue;
+            const local = path.scope.generateUidIdentifierBasedOnNode(spec.exported);
+            replacements.push(t.variableDeclaration('const', [
+              t.variableDeclarator(local, pickCall(ns, imported)),
+            ]));
+            exportSpecs.push(t.exportSpecifier(local, spec.exported));
+          }
+          if (exportSpecs.length) replacements.push(t.exportNamedDeclaration(null, exportSpecs));
+          path.replaceWithMultiple(replacements);
+        },
+      }};
+    };
+  }
+
+  function transformJs(code, path) {
+    const presets = [['react', { runtime: 'classic' }]];
+    if (/\.tsx?$/.test(path)) presets.push(['typescript', { allExtensions: true, isTSX: true }]);
+    const helperName = '__webly_pick_' + Math.random().toString(36).slice(2, 8);
+    const transformed = Babel.transform(code, {
+      presets,
+      plugins: [noDefaultExternalImportPlugin, safeReactRouterPlugin, localNamedImportFallbackPlugin(path, helperName)],
+      filename: path,
+      sourceType: 'module',
+    }).code;
+    return [
+      'const ' + helperName + '_noop = function(){};',
+      'const ' + helperName + '_wrapHook = function(fn){',
+      '  if (typeof fn !== "function") return fn;',
+      '  return function(){',
+      '    try {',
+      '      const r = fn.apply(this, arguments);',
+      '      if (r === undefined || r === null) return ' + helperName + '_noop;',
+      '      if (typeof r === "object") {',
+      '        return new Proxy(r, { get: function(t, k){ const v = t[k]; return v === undefined ? ' + helperName + '_noop : v; } });',
+      '      }',
+      '      return r;',
+      '    } catch (_e) { return ' + helperName + '_noop; }',
+      '  };',
+      '};',
+      'const ' + helperName + ' = function(mod, name){',
+      '  if (mod && Object.prototype.hasOwnProperty.call(mod, name) && mod[name] !== undefined) return mod[name];',
+      '  if (mod && name in Object(mod) && mod[name] !== undefined) return mod[name];',
+      '  const d = mod && mod.default;',
+      '  if (d && (typeof d === "object" || typeof d === "function") && name in Object(d) && d[name] !== undefined) return d[name];',
+      // Last-resort fallback: if default is callable (likely a hook), wrap it so missing selector results become safe.
+      '  if (typeof d === "function") return ' + helperName + '_wrapHook(d);',
+      '  if (d !== undefined && d !== null) return d;',
+      '  return undefined;',
+      '};',
+      transformed,
+    ].join('\n');
+  }
+
+  function hasDirectNamedExport(code, exportName, path) {
+    let found = false;
+    try {
+      Babel.transform(code, {
+        filename: path,
+        sourceType: 'module',
+        plugins: [function(babel){
+          const t = babel.types;
+          return { visitor: {
+            ExportNamedDeclaration(p) {
+              const node = p.node;
+              if (node.declaration) {
+                const decl = node.declaration;
+                if ((t.isFunctionDeclaration(decl) || t.isClassDeclaration(decl)) && decl.id && decl.id.name === exportName) found = true;
+                if (t.isVariableDeclaration(decl)) {
+                  for (const d of decl.declarations) if (t.isIdentifier(d.id) && d.id.name === exportName) found = true;
+                }
+              }
+              for (const s of node.specifiers || []) {
+                const exported = s.exported && (s.exported.name || s.exported.value);
+                if (exported === exportName) found = true;
+              }
+            },
+          }};
+        }],
+      });
+    } catch (_) {
+      return code.indexOf('export') !== -1 && code.indexOf(exportName) !== -1;
+    }
+    return found;
+  }
+
+  // CSS imports → JS module that injects a <style> tag and exports {}
+  function makeCssModule(cssText, path) {
+    const safe = JSON.stringify(cssText);
+    return [
+      "const __css = " + safe + ";",
+      "const __style = document.createElement('style');",
+      "__style.setAttribute('data-webly-css', " + JSON.stringify(path) + ");",
+      "__style.textContent = __css;",
+      "document.head.appendChild(__style);",
+      "export default __css;",
+    ].join('\n');
+  }
+
+  // Match import / export-from / dynamic import statements (handles single + double quotes)
+  const IMPORT_RE = /(\bimport\s+(?:[\w*\s{},$]+\s+from\s+)?|\bexport\s+\*\s+from\s+|\bexport\s+\{[^}]*\}\s+from\s+|\bimport\s*\(\s*)(["'])([^"']+)(\2)/g;
+
+  // Pull named bindings out of an import/export-from prefix like 'import Foo, { a, b as c } from '
+  function extractNamedBindings(prefix) {
+    const out = [];
+    const braceMatch = prefix && prefix.match(/\{([^}]*)\}/);
+    if (braceMatch) {
+      for (const part of braceMatch[1].split(',')) {
+        const seg = part.trim();
+        if (!seg) continue;
+        const name = seg.split(/\s+as\s+/i)[0].trim();
+        if (name && name !== 'default' && /^[A-Za-z_$][A-Za-z0-9_$]*$/.test(name)) out.push(name);
+      }
+    }
+    return out;
+  }
+
+  // Track which named bindings each local module must expose so we can
+  // backfill missing ones from the default export instead of crashing.
+  const requiredExports = Object.create(null);
+  function noteRequired(modulePath, names) {
+    if (!names.length) return;
+    if (!requiredExports[modulePath]) requiredExports[modulePath] = new Set();
+    for (const n of names) requiredExports[modulePath].add(n);
+  }
+
+  async function loadModule(path) {
+    if (moduleCache[path]) return moduleCache[path];
+    const src = FILES[path];
+    if (src === undefined) throw new Error('Module not found: ' + path);
+
+    let code;
+    if (path.endsWith('.css')) {
+      code = makeCssModule(src, path);
+    } else {
+      code = transformJs(src, path);
+
+      // Find every relative dep and pre-load it (also note named bindings consumers want)
+      const deps = [];
+      let m;
+      const re = new RegExp(IMPORT_RE.source, 'g');
+      while ((m = re.exec(code)) !== null) {
+        const prefix = m[1];
+        const spec = m[3];
+        const resolved = resolvePath(path, spec);
+        if (resolved) {
+          deps.push({ spec, resolved });
+          noteRequired(resolved, extractNamedBindings(prefix));
+        }
+      }
+      const depUrls = {};
+      for (const d of deps) {
+        depUrls[d.spec] = await loadModule(d.resolved);
+      }
+      const re2 = new RegExp(IMPORT_RE.source, 'g');
+      code = code.replace(re2, function(_full, prefix, q, spec, q2){
+        if (depUrls[spec]) return prefix + q + depUrls[spec] + q2;
+        return _full;
+      });
+
+      // Shim 1: ensure a default export exists so 'import X from "./mod"' never fails.
+      const hasDefault = /export\s+default\b/.test(code)
+        || /export\s*\{[^}]*\bdefault\b[^}]*\}/.test(code)
+        || /export\s*\{[^}]*\bas\s+default\b[^}]*\}/.test(code);
+      if (!hasDefault) {
+        code += "\n;export default {};\n";
+      }
+
+      // Named local imports are converted to namespace imports above, so we no
+      // longer mutate a module's export table here. Mutating exports caused hard
+      // browser syntax errors like "Duplicate export of 'seedProducts'".
+    }
+
+    const blob = new Blob([code], { type: 'text/javascript' });
+    const url = URL.createObjectURL(blob);
+    moduleCache[path] = url;
+    return url;
+  }
+
+  // Pre-pass: scan every file's raw source so that requiredExports is fully
+  // populated BEFORE any module is transformed/cached. Without this, a module
+  // loaded earlier than one of its consumers wouldn't get the backfill.
+  function prescanRequiredExports() {
+    for (const filePath of Object.keys(FILES)) {
+      if (!/\.(jsx?|tsx?)$/.test(filePath)) continue;
+      const code = FILES[filePath];
+      const re = new RegExp(IMPORT_RE.source, 'g');
+      let m;
+      while ((m = re.exec(code)) !== null) {
+        const prefix = m[1];
+        const spec = m[3];
+        const resolved = resolvePath(filePath, spec);
+        if (resolved) noteRequired(resolved, extractNamedBindings(prefix));
+      }
+    }
+  }
+
+  (async () => {
+    try {
+      prescanRequiredExports();
+      const entryUrl = await loadModule(ENTRY);
+      await import(entryUrl);
+    } catch (err) {
+      console.error('[Webly]', err);
+      const msg = (err && err.stack) ? err.stack : String(err);
+      document.getElementById('root').innerHTML =
+        '<div style="padding:24px;font-family:ui-monospace,monospace;direction:ltr;text-align:left;min-height:100vh;background:#0f172a">' +
+        '<h2 style="color:#f87171;margin:0 0 12px">Webly Runtime Error</h2>' +
+        '<pre style="white-space:pre-wrap;color:#fecaca;background:#1e293b;padding:16px;border-radius:8px;border:1px solid #b91c1c;font-size:13px">' +
+        msg.replace(/[&<>]/g, function(c){ return ({ '&':'&amp;','<':'&lt;','>':'&gt;' })[c]; }) +
+        '</pre></div>';
+    }
+  })();
+</script>
+</body>
+</html>

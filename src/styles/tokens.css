@@ -1,0 +1,28 @@
+:root {
+  --bg: #1a1a1a;
+  --surface: #2c2c2c;
+  --surface-2: #383838;
+  --border: rgba(212, 175, 55, 0.2);
+  --text: #f5f5dc; /* Cream */
+  --text-muted: rgba(245, 245, 220, 0.7);
+  --accent-1: #d4af37;   /* Gold */
+  --accent-2: #800020;   /* Burgundy */
+  --accent-3: #f7e7ce;   /* Light cream for contrast */
+  --radius-card: 0.75rem;
+  --radius-pill: 9999px;
+  --shadow-glow: 0 10px 40px -15px rgba(212, 175, 55, 0.4);
+  --gradient-hero: linear-gradient(135deg, var(--accent-1), #b8860b, var(--accent-2));
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+.glass {
+  background: rgba(44, 44, 44, 0.5);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
